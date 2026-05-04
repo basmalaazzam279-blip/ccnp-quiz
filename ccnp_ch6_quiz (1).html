@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNP Enterprise — Chapter 6 Quiz</title>
+<meta name="author" content="">
+<meta name="generator" content="">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1520;
+    --card: #111d2c;
+    --border: #1a3050;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --danger: #ff4060;
+    --warn: #ffb300;
+    --text: #cde4f5;
+    --muted: #4a6a8a;
+    --correct: #003d25;
+    --correct-border: #00ff88;
+    --wrong: #3d0010;
+    --wrong-border: #ff4060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(0,212,255,0.4);
+    letter-spacing: 2px;
+    line-height: 1.2;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Score bar */
+  #scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 24px;
+    margin-bottom: 36px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    animation: fadeDown 0.7s 0.2s ease both;
+  }
+
+  #scoreboard .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #scoreboard .stat-val { font-size: 26px; font-family: 'Orbitron', sans-serif; color: var(--accent); }
+  #scoreboard .stat-val.correct-c { color: var(--accent2); }
+  #scoreboard .stat-val.wrong-c { color: var(--danger); }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s 0.3s ease both;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    transition: border-color 0.3s;
+    animation: slideUp 0.5s ease both;
+  }
+
+  .q-card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .q-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: #ddeeff;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.06);
+    color: #fff;
+  }
+
+  .opt-btn .opt-letter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    min-width: 20px;
+    padding-top: 1px;
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  .opt-btn.correct-ans {
+    background: var(--correct);
+    border-color: var(--correct-border);
+    color: #b8ffd8;
+  }
+
+  .opt-btn.wrong-ans {
+    background: var(--wrong);
+    border-color: var(--wrong-border);
+    color: #ffb0be;
+  }
+
+  .opt-btn.reveal-correct {
+    background: rgba(0,255,136,0.08);
+    border-color: rgba(0,255,136,0.4);
+    color: #b8ffd8;
+  }
+
+  /* Feedback panel */
+  .feedback {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(0,255,136,0.07);
+    border-left: 3px solid var(--accent2);
+    color: #c8ffdd;
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,64,96,0.07);
+    border-left: 3px solid var(--danger);
+    color: #ffd0d0;
+  }
+
+  .feedback strong { color: #fff; }
+  .feedback .verdict { font-family: 'Orbitron', sans-serif; font-size: 13px; display: block; margin-bottom: 6px; }
+  .feedback .verdict.v-correct { color: var(--accent2); }
+  .feedback .verdict.v-wrong { color: var(--danger); }
+
+  /* Results modal */
+  #results-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8,12,16,0.92);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+
+  #results-screen.show { display: flex; }
+
+  .results-box {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 18px;
+    padding: 48px 40px;
+    text-align: center;
+    max-width: 460px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(0,212,255,0.15);
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .results-box h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .big-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    margin: 24px 0 4px;
+  }
+
+  .score-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .grade-msg {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  /* Section headers */
+  .section-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--warn);
+    text-transform: uppercase;
+    margin: 36px 0 16px;
+    padding-left: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="label">CCNP Enterprise · Chapter 6</p>
+    <h1>Chapter 6 — <span>IP Routing</span><br>Essentials Quiz</h1>
+    <p class="subtitle">25 Questions · Routing Protocols · Path Selection · Static Routing · VRF</p>
+  </header>
+
+  <div id="scoreboard">
+    <div class="stat"><span class="stat-val" id="s-total">0</span><span>Answered</span></div>
+    <div class="stat"><span class="stat-val correct-c" id="s-correct">0</span><span>Correct</span></div>
+    <div class="stat"><span class="stat-val wrong-c" id="s-wrong">0</span><span>Wrong</span></div>
+    <div class="stat"><span class="stat-val" id="s-pct">0%</span><span>Accuracy</span></div>
+  </div>
+
+  <div class="progress-wrap"><div id="progress-bar"></div></div>
+
+  <div id="quiz-body"></div>
+</div>
+
+<div id="results-screen">
+  <div class="results-box">
+    <h2>QUIZ COMPLETE</h2>
+    <div class="big-score" id="final-score" style="color:var(--accent)">0%</div>
+    <div class="score-label" id="final-label">0 / 25 correct</div>
+    <div class="grade-msg" id="grade-msg"></div>
+    <button class="restart-btn" onclick="restartQuiz()">↺ RESTART QUIZ</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ── Section 1: Routing Protocol Overview ──
+  {
+    section: "Routing Protocol Overview",
+    q: "What is the primary function of a router?",
+    opts: [
+      "To switch frames between VLANs",
+      "To move an IP packet from one network to a different network",
+      "To assign IP addresses dynamically using DHCP",
+      "To filter traffic using access control lists"
+    ],
+    answer: 1,
+    explanation: "A router's primary function is to move (forward) an IP packet from one network to a different network. VLANs, DHCP, and ACLs are secondary or unrelated functions."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "Which of the following is NOT an Interior Gateway Protocol (IGP)?",
+    opts: ["OSPF","EIGRP","IS-IS","BGP"],
+    answer: 3,
+    explanation: "BGP (Border Gateway Protocol) is an Exterior Gateway Protocol (EGP) used between autonomous systems. RIP, EIGRP, OSPF, and IS-IS are all IGPs used within a single AS."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "What algorithm do distance vector protocols such as RIPv2 use to compute loop-free paths?",
+    opts: [
+      "Dijkstra SPF algorithm",
+      "DUAL (Diffusing Update Algorithm)",
+      "Bellman-Ford / Ford-Fulkerson algorithm",
+      "Floyd-Warshall algorithm"
+    ],
+    answer: 2,
+    explanation: "Distance vector protocols use the Bellman-Ford / Ford-Fulkerson algorithm. Dijkstra is used by link-state protocols (OSPF/IS-IS), and DUAL is EIGRP's enhanced algorithm."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "EIGRP is often called a 'hybrid' routing protocol. Which feature makes it similar to link-state protocols?",
+    opts: [
+      "It uses hop count as its only metric",
+      "It sends periodic full routing table updates",
+      "It forms neighbor relationships using Hello packets",
+      "It uses the Bellman-Ford algorithm"
+    ],
+    answer: 2,
+    explanation: "EIGRP forms neighbor relationships using Hello packets, which is a link-state-like characteristic. It also sends updates only on change (not periodic) — both behaviors distinguish it from basic distance-vector protocols."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "In a link-state protocol, what algorithm does each router run locally to compute the best paths?",
+    opts: [
+      "Bellman-Ford",
+      "Dijkstra Shortest Path First (SPF)",
+      "DUAL",
+      "Path vector evaluation"
+    ],
+    answer: 1,
+    explanation: "OSPF and IS-IS (link-state protocols) run Dijkstra's SPF algorithm locally on each router's identical copy of the Link-State Database (LSDB)."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "BGP uses the AS_Path attribute primarily for which purpose?",
+    opts: [
+      "To calculate the shortest hop count",
+      "To determine link bandwidth",
+      "To prevent routing loops between autonomous systems",
+      "To assign administrative distance values"
+    ],
+    answer: 2,
+    explanation: "AS_Path lists every AS a route has traversed. If a router sees its own AS number in the AS_Path of an incoming update, it discards the route — this is BGP's primary loop-prevention mechanism."
+  },
+  {
+    section: "Routing Protocol Overview",
+    q: "Which metric does OSPF use to determine the best path?",
+    opts: ["Hop count","Composite metric (bandwidth + delay + reliability)","Cost based on bandwidth","Number of AS hops"],
+    answer: 2,
+    explanation: "OSPF uses 'cost' as its metric, which is derived from the bandwidth of each link. RIP uses hop count; EIGRP uses a composite metric."
+  },
+
+  // ── Section 2: Path Selection ──
+  {
+    section: "Path Selection",
+    q: "A router has three routes to 10.0.3.0 in its table: /24, /26, and /28. A packet arrives destined for 10.0.3.5. Which route is chosen?",
+    opts: [
+      "10.0.3.0/24 — it covers the most addresses",
+      "10.0.3.0/26 — it is the middle option",
+      "10.0.3.0/28 — it has the longest (most specific) prefix",
+      "All three are used via ECMP"
+    ],
+    answer: 2,
+    explanation: "Path selection Step 1 is always the longest prefix match. /28 is the most specific prefix that covers 10.0.3.0–10.0.3.15, so 10.0.3.5 matches it and this route wins regardless of AD or metric."
+  },
+  {
+    section: "Path Selection",
+    q: "OSPF advertises a route to 192.168.1.0/24 and EIGRP also advertises the same prefix. Which source does the router prefer?",
+    opts: [
+      "OSPF (AD 110), because lower AD wins",
+      "EIGRP (AD 90), because lower AD wins",
+      "The one with the lower metric",
+      "Both are installed via ECMP"
+    ],
+    answer: 1,
+    explanation: "When two protocols advertise the same prefix, Administrative Distance decides. EIGRP internal AD = 90, OSPF AD = 110. Lower AD = higher trust, so EIGRP wins."
+  },
+  {
+    section: "Path Selection",
+    q: "What is the Administrative Distance of a directly connected interface?",
+    opts: ["0","1","5","20"],
+    answer: 0,
+    explanation: "Connected interfaces have AD = 0, making them the most trusted routing source. Static routes have AD = 1, EIGRP summary = 5, eBGP = 20."
+  },
+  {
+    section: "Path Selection",
+    q: "Two OSPF routes exist for 10.10.0.0/16 with costs of 100 and 100. What does the router do?",
+    opts: [
+      "Installs only the first one learned",
+      "Installs both and performs Equal-Cost Multipath (ECMP) load balancing",
+      "Drops all packets to that prefix until convergence",
+      "Uses the route with the lower metric tie-breaking value"
+    ],
+    answer: 1,
+    explanation: "When a single routing protocol finds multiple paths with identical metrics, it installs all of them (ECMP) and splits traffic equally. RIP, EIGRP, OSPF, and IS-IS all support ECMP."
+  },
+  {
+    section: "Path Selection",
+    q: "Which routing protocol uniquely supports unequal-cost load balancing among IGPs?",
+    opts: ["OSPF","RIP","IS-IS","EIGRP"],
+    answer: 3,
+    explanation: "EIGRP uniquely supports unequal-cost load balancing using the 'variance' command. It distributes traffic proportionally so paths with lower metrics carry more traffic."
+  },
+  {
+    section: "Path Selection",
+    q: "A new route arrives via RIP for a prefix already installed via EIGRP. What happens?",
+    opts: [
+      "The RIP route is installed because it is newer",
+      "Both routes are installed for redundancy",
+      "The RIP route is rejected because EIGRP (AD 90) has a lower AD than RIP (AD 120)",
+      "EIGRP is removed and RIP takes over"
+    ],
+    answer: 2,
+    explanation: "EIGRP (AD 90) beats RIP (AD 120) because lower AD = higher trust. The RIP route is rejected and EIGRP's route stays in the RIB. EIGRP is notified to provide a backup if its route fails."
+  },
+  {
+    section: "Path Selection",
+    q: "What are the three steps of router path selection, in order?",
+    opts: [
+      "Metric → AD → Prefix Length",
+      "Prefix Length → AD → Metric",
+      "AD → Prefix Length → Metric",
+      "Metric → Prefix Length → AD"
+    ],
+    answer: 1,
+    explanation: "The strict hierarchy is: (1) Longest Prefix Match, (2) Administrative Distance, (3) Metric within the same protocol. This order never changes."
+  },
+
+  // ── Section 3: Static Routing ──
+  {
+    section: "Static Routing",
+    q: "Which type of static route specifies ONLY the outbound interface (no next-hop IP)?",
+    opts: [
+      "Recursive static route",
+      "Floating static route",
+      "Directly attached static route",
+      "Fully specified static route"
+    ],
+    answer: 2,
+    explanation: "A directly attached static route specifies only the outbound interface. The router must find the next-hop MAC via ARP for each matched destination, which is why it is dangerous on multi-access Ethernet interfaces."
+  },
+  {
+    section: "Static Routing",
+    q: "Why should you NOT use a directly attached static route on an Ethernet interface?",
+    opts: [
+      "Ethernet interfaces do not support IP routing",
+      "The router must run ARP for every matched destination, consuming CPU/memory and risking instability",
+      "The route will not appear in the routing table",
+      "Ethernet routes require a floating AD"
+    ],
+    answer: 1,
+    explanation: "On multi-access Ethernet, a directly attached static route forces the router to ARP for every possible destination host in the matched prefix — this is CPU-intensive and can cause instability. It is safe only on P2P serial links that don't use ARP."
+  },
+  {
+    section: "Static Routing",
+    q: "A recursive static route's next-hop IP is reachable ONLY via the default route (0.0.0.0/0). What happens?",
+    opts: [
+      "The route is installed normally",
+      "The route is installed with a higher AD",
+      "The route is NOT installed — recursive static routes cannot resolve via the default route",
+      "The router uses the last known good route"
+    ],
+    answer: 2,
+    explanation: "Recursive static routes perform a RIB lookup to find the outbound interface for the next-hop. They cannot resolve via 0.0.0.0/0 (the default route) — the next-hop must be reachable via a more specific prefix."
+  },
+  {
+    section: "Static Routing",
+    q: "What is a floating static route used for?",
+    opts: [
+      "To permanently override dynamic routing protocols",
+      "To provide automatic backup connectivity when the primary dynamic route fails",
+      "To enable equal-cost load balancing",
+      "To advertise static routes into BGP"
+    ],
+    answer: 1,
+    explanation: "A floating static route has a manually elevated AD (higher than the primary protocol's AD), making it dormant while the dynamic route exists. It activates automatically only when the dynamic route is withdrawn."
+  },
+  {
+    section: "Static Routing",
+    q: "A company is assigned 172.16.0.0/20 from its ISP but only uses part of it. Without a null route, what problem occurs?",
+    opts: [
+      "All traffic is dropped immediately",
+      "Packets to unused addresses are forwarded to the ISP, which bounces them back — creating a routing loop",
+      "The router runs out of memory",
+      "BGP adjacency is lost"
+    ],
+    answer: 1,
+    explanation: "Without a null route for 172.16.0.0/20, the default route forwards unroutable packets to the ISP. The ISP has no more-specific route, so it sends them back — a routing loop. A null route for the full block drops them locally."
+  },
+  {
+    section: "Static Routing",
+    q: "What is the correct IOS command for a fully specified static route to 192.168.5.0/24 via GigabitEthernet0/1 with next-hop 10.0.0.1?",
+    opts: [
+      "ip route 192.168.5.0 255.255.255.0 GigabitEthernet0/1",
+      "ip route 192.168.5.0 255.255.255.0 10.0.0.1",
+      "ip route 192.168.5.0 255.255.255.0 GigabitEthernet0/1 10.0.0.1",
+      "ip route 192.168.5.0 /24 GigabitEthernet0/1 10.0.0.1"
+    ],
+    answer: 2,
+    explanation: "A fully specified static route uses the syntax: ip route <network> <mask> <interface> <next-hop-ip>. Option A is directly attached (no next-hop), Option B is recursive (no interface), Option D uses CIDR notation which IOS doesn't accept in this command."
+  },
+  {
+    section: "Static Routing",
+    q: "Static routes consume zero network bandwidth. What is their primary drawback?",
+    opts: [
+      "They have higher CPU overhead than dynamic protocols",
+      "They cannot support IPv6",
+      "They provide no automatic failover — link failures require manual intervention",
+      "They are less secure than dynamic routing protocols"
+    ],
+    answer: 2,
+    explanation: "Static routes are manually configured and don't exchange information with other routers. If a link fails, neighboring routers remain unaware and traffic is blackholed until an administrator manually updates the configuration."
+  },
+  {
+    section: "Static Routing",
+    q: "The Null0 interface is used in a static route. What happens to matched packets?",
+    opts: [
+      "They are forwarded to the ISP's border router",
+      "They are queued until the correct route is learned",
+      "They are silently dropped",
+      "They are redirected to a syslog server"
+    ],
+    answer: 2,
+    explanation: "Null0 is a 'bit bucket' — packets routed to it are silently discarded. This prevents routing loops without requiring an ACL and is the standard technique for aggregate route loop prevention."
+  },
+
+  // ── Section 4: VRF ──
+  {
+    section: "Virtual Routing and Forwarding (VRF)",
+    q: "What is the primary purpose of VRF on a single physical router?",
+    opts: [
+      "To increase CPU performance by offloading routing decisions",
+      "To create multiple independent virtual routers with separate routing tables",
+      "To encrypt traffic between different interfaces",
+      "To enable multicast routing on the device"
+    ],
+    answer: 1,
+    explanation: "VRF creates multiple independent virtual routing instances on one physical device, each with its own isolated routing table, forwarding table, and set of interfaces. Traffic cannot cross VRF boundaries without explicit configuration."
+  },
+  {
+    section: "Virtual Routing and Forwarding (VRF)",
+    q: "By default, which VRF do all router interfaces belong to?",
+    opts: [
+      "The management VRF",
+      "VRF-Lite",
+      "The global (default) VRF",
+      "No VRF until explicitly assigned"
+    ],
+    answer: 2,
+    explanation: "All interfaces belong to the global (default) VRF until explicitly assigned to a named VRF using the 'vrf forwarding <name>' command under the interface."
+  },
+  {
+    section: "Virtual Routing and Forwarding (VRF)",
+    q: "Two VRFs are configured: CUST-A and CUST-B. Both use 10.0.0.0/8 as their internal address space. What happens?",
+    opts: [
+      "A routing conflict occurs and one VRF fails to start",
+      "The router merges both routing tables and uses AD to resolve conflicts",
+      "This is fully supported — each VRF has a completely separate routing table so overlapping IPs cause no conflict",
+      "The router requires NAT to resolve the overlap"
+    ],
+    answer: 2,
+    explanation: "VRF isolation is the whole point — overlapping IP address ranges across VRFs are fully supported and cause zero conflict, because each VRF maintains a completely independent routing table."
+  },
+  {
+    section: "Virtual Routing and Forwarding (VRF)",
+    q: "What is the correct order of VRF configuration steps when assigning an interface to a new VRF named MGMT?",
+    opts: [
+      "vrf definition MGMT → address-family ipv4 → interface Gi0/0 → vrf forwarding MGMT → ip address ...",
+      "interface Gi0/0 → vrf definition MGMT → address-family ipv4 → ip address ...",
+      "vrf forwarding MGMT → vrf definition MGMT → address-family ipv4 → ip address ...",
+      "address-family ipv4 → vrf definition MGMT → interface Gi0/0 → ip address ..."
+    ],
+    answer: 0,
+    explanation: "The correct order is: (1) vrf definition <name>, (2) address-family {ipv4|ipv6}, (3) interface <id>, (4) vrf forwarding <name>, (5) ip/ipv6 address. The VRF must exist before it can be assigned to an interface."
+  }
+];
+
+let answered = 0, correct = 0, wrong = 0;
+const TOTAL = questions.length;
+
+function buildQuiz() {
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = '';
+  let lastSection = '';
+
+  questions.forEach((item, idx) => {
+    if (item.section !== lastSection) {
+      lastSection = item.section;
+      const sec = document.createElement('div');
+      sec.className = 'section-label';
+      sec.textContent = item.section;
+      body.appendChild(sec);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.style.animationDelay = `${idx * 0.04}s`;
+
+    const opts = item.opts.map((o, i) => {
+      const letters = ['A','B','C','D'];
+      return `<button class="opt-btn" data-q="${idx}" data-opt="${i}" onclick="choose(${idx},${i})">
+        <span class="opt-letter">${letters[i]}</span>
+        <span>${o}</span>
+      </button>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="q-num">Q${String(idx+1).padStart(2,'0')} / ${TOTAL}</div>
+      <div class="q-text">${item.q}</div>
+      <div class="options" id="opts-${idx}">${opts}</div>
+      <div class="feedback" id="fb-${idx}"></div>
+    `;
+    body.appendChild(card);
+  });
+}
+
+function choose(qIdx, optIdx) {
+  const item = questions[qIdx];
+  const optsEl = document.getElementById(`opts-${qIdx}`);
+  const btns = optsEl.querySelectorAll('.opt-btn');
+  const fb = document.getElementById(`fb-${qIdx}`);
+
+  // Disable all buttons
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = optIdx === item.answer;
+
+  // Mark chosen
+  btns[optIdx].classList.add(isCorrect ? 'correct-ans' : 'wrong-ans');
+
+  // Reveal correct if wrong
+  if (!isCorrect) {
+    btns[item.answer].classList.add('reveal-correct');
+  }
+
+  // Feedback
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `
+    <span class="verdict ${isCorrect ? 'v-correct' : 'v-wrong'}">${isCorrect ? '✓ CORRECT' : '✗ INCORRECT'}</span>
+    <strong>Explanation:</strong> ${item.explanation}
+  `;
+
+  // Update counters
+  answered++;
+  if (isCorrect) correct++; else wrong++;
+  updateScore();
+
+  // Check done
+  if (answered === TOTAL) {
+    setTimeout(showResults, 1200);
+  }
+}
+
+function updateScore() {
+  document.getElementById('s-total').textContent = answered;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  const pct = answered ? Math.round((correct/answered)*100) : 0;
+  document.getElementById('s-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = (answered/TOTAL*100) + '%';
+}
+
+function showResults() {
+  const pct = Math.round((correct/TOTAL)*100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('final-label').textContent = `${correct} / ${TOTAL} correct`;
+
+  let msg, color;
+  if (pct >= 90) { msg = "🏆 Outstanding — CCNP-ready!"; color = 'var(--accent2)'; }
+  else if (pct >= 75) { msg = "✅ Good work — review the missed topics."; color = 'var(--accent)'; }
+  else if (pct >= 60) { msg = "⚠️ Passing, but more study needed."; color = 'var(--warn)'; }
+  else { msg = "❌ Keep studying — you'll get there!"; color = 'var(--danger)'; }
+
+  document.getElementById('grade-msg').textContent = msg;
+  document.getElementById('final-score').style.color = color;
+  document.getElementById('results-screen').classList.add('show');
+}
+
+function restartQuiz() {
+  answered = 0; correct = 0; wrong = 0;
+  updateScore();
+  document.getElementById('results-screen').classList.remove('show');
+  buildQuiz();
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
